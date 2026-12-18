@@ -187,6 +187,20 @@ def main():
     metadata = json.loads(fetch(endpoint, token=token, max_bytes=40_000))
     if int(metadata.get('id', 0)) != int(job_id):
         raise ValueError('O ID retornado pelo WordPress é diferente do solicitado.')
+    # Backward compatible: old manifests leave the workflow settings unchanged.
+    library = metadata.get('soundtrack')
+    if isinstance(library, dict):
+        if library.get('enabled') is not True:
+            os.environ['ANR_MUSIC_ENABLED'] = 'false'
+        else:
+            from licensed_music import _request
+            url = str(library.get('url', ''))
+            _request(url, '')  # Validate portal-only media before any download.
+            os.environ['ANR_SOUNDTRACK_URL'] = url
+            os.environ['ANR_SOUNDTRACK_AUTH'] = ''
+            os.environ['ANR_SOUNDTRACK_VOLUME'] = str(library.get('volume', 72))
+            os.environ['ANR_LIBRARY_TRACK'] = '1'
+            print('Biblioteca editorial: trilha selecionada pelo WordPress.')
     video_url = metadata.get('video_url', '')
     if video_url:
         from video_media import download_video, extract_photo, render_video
