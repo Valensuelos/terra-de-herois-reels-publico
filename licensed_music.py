@@ -46,6 +46,10 @@ def prepare_music(seconds, filename):
     req = _request(url, auth)
     duration = max(3.0, min(45.0, float(seconds)))
     fade_start = max(0.0, duration-1.2)
+    try:
+        volume = max(0, min(100, int(os.environ.get('ANR_SOUNDTRACK_VOLUME', '72')))) / 100.0
+    except ValueError:
+        volume = 0.72
     opener = urllib.request.build_opener(_NoRedirect)
     with tempfile.TemporaryDirectory(prefix='anr-music-') as tmp:
         source = Path(tmp)/('source' + Path(urllib.parse.urlsplit(url).path).suffix.lower())
@@ -59,7 +63,7 @@ def prepare_music(seconds, filename):
             'ffmpeg', '-hide_banner', '-loglevel', 'error', '-y',
             '-stream_loop', '-1', '-i', str(source), '-map', '0:a:0',
             '-t', str(duration),
-            '-af', f'volume=0.72,afade=t=in:d=0.20,afade=t=out:st={fade_start:.3f}:d=1.20',
+            '-af', f'volume={volume:.2f},afade=t=in:d=0.20,afade=t=out:st={fade_start:.3f}:d=1.20',
             '-ac', '2', '-ar', '44100', '-c:a', 'pcm_s16le', str(target)
         ], check=True, timeout=45, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         Path(filename).write_bytes(target.read_bytes())
