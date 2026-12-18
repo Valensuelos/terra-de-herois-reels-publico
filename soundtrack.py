@@ -5,6 +5,7 @@ Sem amostras externas, vozes, sirenes ou dependências adicionais.
 """
 import array
 import math
+import os
 import sys
 import wave
 
@@ -21,8 +22,17 @@ def make_music(seconds, filename='breaking-news.wav'):
             return filename
     except Exception:
         # Nunca registrar URL, credenciais ou conteúdo de respostas.
-        print('Trilha do portal indisponível; usando trilha original de reserva.')
+        print('Trilha do portal indisponível.')
     seconds = max(20, min(45, math.ceil(float(seconds))))
+    if os.environ.get('ANR_LIBRARY_TRACK') == '1':
+        # No synthetic music when an editorial library track is unavailable.
+        with wave.open(filename, 'wb') as out:
+            out.setnchannels(1)
+            out.setsampwidth(2)
+            out.setframerate(SAMPLE_RATE)
+            out.writeframes(bytes(SAMPLE_RATE * seconds * 2))
+        print('Trilha cadastrada indisponível; usando áudio silencioso.')
+        return filename
     beat = 60.0 / 100
     eighth = beat / 2
     # Harmonia e motivo próprios: Dadd9, Bm7, Gmaj7, Asus4.
