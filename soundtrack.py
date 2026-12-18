@@ -18,7 +18,7 @@ def make_music(seconds, filename='breaking-news.wav'):
     from licensed_music import prepare_music
     try:
         if prepare_music(seconds, filename):
-            print('Trilha editorial do portal selecionada.')
+            print('Trilha editorial decodificada:', os.environ.get('ANR_SOUNDTRACK_NAME', 'Faixa anterior'), flush=True)
             return filename
     except Exception:
         # Nunca registrar URL, credenciais ou conteúdo de respostas.
